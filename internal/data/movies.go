@@ -156,3 +156,60 @@ func (m MovieModel) Delete(id int64) error {
 
 	return nil
 }
+
+func (m MovieModel) GetAll(title string, genres []string, filters Filters) ([]*Movie, error) {
+	// construct the SQL query to retrieve almovie records
+	query := `
+		SELECT id, created_at, title, year, runtime, genres, version
+		FROM movies
+		ORDER BY id
+	`
+
+	ctx, cancel := context.WithTimeout(context.Background(),3*time.Second)
+	defer cancel()
+
+	// use QueryContext() o execute the query. This returns a sql.Rows resulttest
+	// containing the result.
+	rows, err := m.DB.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+
+	// importantly, defer a call to rows.Close() to ensure that the resultset is closed
+	// before GetAll() returns.
+	defer rows.Close()
+
+	// Initialize an empty slice to hold the movie data.
+	movies := []*Movie{}
+
+	for rows.Next() {
+		// initialize an empty Movie struct to hold the data foran individual movie.
+		var movie Movie
+
+		// Scan the values from the row into the Movie struct. Again, note that were
+		// using the pq.Array() adapter on the genres field here.
+		err := rows.Scan(
+			&movie.ID,
+			&movie.CreatedAt,
+			&movie.Title,
+			&movie.Year,
+			&movie.Runtime,
+			pq.Array(&movie.Genres),
+			&movie.Version,
+		)
+		if err != nil {
+			return nil, err
+		}
+		movies = append(movies, &movie)
+	}
+
+	// when the rows.Next() loop has finished, call rows.Err() to retrieve any error
+	// that was encounteres during the iteration
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
+
+	// if everything went OK, then return the slice of the movies.
+	return movies, nil
+
+}
