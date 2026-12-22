@@ -166,14 +166,17 @@ func (m MovieModel) GetAll(title string, genres []string, filters Filters) ([]*M
 		WHERE (to_tsvector('simple', title) @@ plainto_tsquery('simple', $1) OR $1 = '')
 		AND (genres @> $2 OR $2 = '{}')
 		ORDER BY %s %s, id ASC
+		LIMIT $3 OFFSET $4
 	`, filters.sortColumn(), filters.sortDirection())
 
 	ctx, cancel := context.WithTimeout(context.Background(),3*time.Second)
 	defer cancel()
 
+	args := []interface{}{title,pq.Array(genres), filters.limit(), filters.offset()}
+
 	// use QueryContext() o execute the query. This returns a sql.Rows resulttest
 	// containing the result.
-	rows, err := m.DB.QueryContext(ctx, query, title, pq.Array(genres))
+	rows, err := m.DB.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
