@@ -66,36 +66,39 @@ func (app *application) rateLimit(next http.Handler) http.Handler {
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Extract the clients IP address from the request.
-		ip, _, err := net.SplitHostPort(r.RemoteAddr)
-		if err != nil {
-			app.serverErrorResponse(w, r, err)
-			return 
-		}
+		if app.config.limiter.enabled {
+			ip, _, err := net.SplitHostPort(r.RemoteAddr)
+			if err != nil {
+				app.serverErrorResponse(w, r, err)
+				return 
+			}
 
-		// Lock the mutex to prevent this code from being executed concurrently,
-		mu.Lock()
+			// Lock the mutex to prevent this code from being executed concurrently,
+			mu.Lock()
 
-		// Check to see if the IP address already exists in the map. If it doesnt, then
-		// initiaize a new rate limiter and add the IP address and limiter to the map.
-		if _, found := clients[ip]; !found {
-			clients[ip] = &client{limiter: rate.NewLimiter(2,4)}
-		}
+			// Check to see if the IP address already exists in the map. If it doesnt, then
+			// initiaize a new rate limiter and add the IP address and limiter to the map.
+			if _, found := clients[ip]; !found {
+				clients[ip] = &client{
+					limiter: rate.NewLimiter(rate.Limit(app.config.limiter.rps), app.config.limiter.burst),
+				}
+			}
 
-		// update the last seen time for the client
-		clients[ip].lastSeen = time.Now()
+			// update the last seen time for the client
+			clients[ip].lastSeen = time.Now()
 
 
-		// call limiter.Allow() to see if the request is permitted, and if its not,
-		// then we call the rateLimitExceededResponse() helper to return a 429 Too Many
-		// Request response (we will create this helper in a minute).
-		if !clients[ip].limiter.Allow() {
+			// call limiter.Allow() to see if the request is permitted, and if its not,
+			// then we call the rateLimitExceededResponse() helper to return a 429 Too Many
+			// Request response (we will create this helper in a minute).
+			if !clients[ip].limiter.Allow() {
+				mu.Unlock()
+				app.rateLimitExceededResponse(w, r)
+				return 
+			}
+
 			mu.Unlock()
-			app.rateLimitExceededResponse(w, r)
-			return 
 		}
-
-		mu.Unlock()
-
 		next.ServeHTTP(w,r)
 	})
 }
