@@ -1,8 +1,9 @@
 module github.com/Davidmuthee12/greenlight
 
-go 1.25.0
+go 1.26.0
 
 require (
 	github.com/julienschmidt/httprouter v1.3.0 // indirect
 	github.com/lib/pq v1.12.3 // indirect
+	golang.org/x/time v0.16.0 // indirect
 )
