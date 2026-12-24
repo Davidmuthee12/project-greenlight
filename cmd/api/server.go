@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -20,6 +22,10 @@ func (app *application) serve() error {
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 30 * time.Second,
 	}
+
+	// Create a shutdownError channel. We use this to receive any errors returned
+	// by the graceful Shutdown() function
+	shutdownError := make(chan error)
 
 	// start a background goroutine
 	go func() {
@@ -42,8 +48,16 @@ func (app *application) serve() error {
 			"signal": s.String(),
 		})
 
-		// Exit the application with a 0 (success) status code.
-		os.Exit(0)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+
+		// call shutdown() on our server, passing in the context we jusr made.
+		// Shutdown() will return nil if the graceful shutdown was succesful, or an
+		// error (which may happen because of a problem closing the listeners, or
+		// because the shutdown didnt complete before the 5-second context deadline is 
+		// hit). we relay this return value to the shutdownError channel.
+		shutdownError <- srv.Shutdown(ctx)
+		
 	}()
 
 	app.logger.PrintInfo("starting server", map[string]string{
@@ -51,5 +65,29 @@ func (app *application) serve() error {
 		"env":  app.config.env,
 	})
 
-	return srv.ListenAndServe()
+	// calling Shutdown() on our server will cause ListenAndServe() to immediately
+	// return a http.ErrServerClosed error. So if we see this error, it is actually a
+	// good thing and an indication that the graceful shutdown has started. So we check
+	// specifically for this, only returning the error if it is NOT http.ErrServerClosed.
+	err := srv.ListenAndServe()
+	if !errors.Is(err,http.ErrServerClosed) {
+		return err
+	}
+
+	// otherwise, we wait to receive the return value from shutdown() on the 
+	// return a http.ErrServerClosed error. So if we see this error, it is actually a 
+	// good thing and an indication that the graceful shutdown has started. So we check
+	// specifically for this, only retirning the error i it is NOT htp.ErrServerClosed.
+	err = <-shutdownError
+	if err != nil {
+		return err
+	}
+
+	// At this point we know that the graceful shutdown completed succesful and we 
+	// log a "stopped server" message.
+	app.logger.PrintInfo("stopped server", map[string]string{
+		"addr": srv.Addr,
+	})
+
+	return nil
 }
