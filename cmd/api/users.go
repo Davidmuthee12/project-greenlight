@@ -56,13 +56,15 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 
 	// Call the Send() method on our Mailer, passing in the users email address,
 	// name of the temlate file, and the user struct containing the new users data.
-	err = app.mailer.Send(user.Email, "user_welcome.tmpl", user)
-	if err != nil {
-		app.serverErrorResponse(w, r, err)
-		return
-	}
+	app.background(func() {
+		err = app.mailer.Send(user.Email, "user_welcome.tmpl", user)
+		if err != nil {
+			app.logger.PrintError(err, nil)
+		}
+	})
+	
 
-	err = app.writeJSON(w,http.StatusCreated, envelope{"user": user}, nil)
+	err = app.writeJSON(w,http.StatusAccepted, envelope{"user": user}, nil)
 	if err != nil {
 		app.serverErrorResponse(w, r, err)
 	}

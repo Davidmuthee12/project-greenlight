@@ -163,3 +163,18 @@ func (app *application) readInt(qs url.Values, key string, defaultValue int, v *
 	// Otherwise, return the converted integer value.
 	return i
 }
+
+func (app *application) background(fn func()) {
+	// launch a background goroutine.
+	go func ()  {
+		// recover any panic
+		defer func() {
+			if err := recover(); err != nil {
+				app.logger.PrintError(fmt.Errorf("%s", err), nil)
+			}
+		}()
+
+		// execute the arbitrary function that er assed as the parameter
+		fn()
+	}()
+}
