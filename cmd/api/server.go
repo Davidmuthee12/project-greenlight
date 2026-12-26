@@ -56,7 +56,23 @@ func (app *application) serve() error {
 		// error (which may happen because of a problem closing the listeners, or
 		// because the shutdown didnt complete before the 5-second context deadline is 
 		// hit). we relay this return value to the shutdownError channel.
-		shutdownError <- srv.Shutdown(ctx)
+		err := srv.Shutdown(ctx)
+		if err != nil {
+			shutdownError <- err
+		}
+
+		// Log a message to say that were waiting for any background goroutine to
+		// complete their tasks.
+		app.logger.PrintInfo("completing background tasks", map[string]string{
+			"addr": srv.Addr,
+		})
+
+		// call wait() to block untill our Waitgroup counter is zero --- essentially
+		// blocking until the backgorund goroutine have finished. Then we return nil on 
+		// the shutdownError channel, to inidcate that the shutdown completes without
+		// any issues.
+		app.wg.Wait()
+		shutdownError <- nil
 		
 	}()
 
