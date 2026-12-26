@@ -9,7 +9,7 @@ import (
 	"github.com/go-mail/mail/v2"
 )
 
-// go:embed "template"
+//go:embed "templates"
 var templateFS embed.FS
 
 // Define a mailer struct which contains a mail.Dialer instance (used to connect to a 
@@ -74,8 +74,8 @@ func (m Mailer) Send(recipient, templateFile string, data interface{}) error {
 	// method to set the HTML body. its important to note that AddAlternative() should
 	// always be called *after* SetBody().
 	msg := mail.NewMessage()
-	msg.SetHeader("To", m.sender)
-	msg.SetHeader("From", subject.String())
+	msg.SetHeader("To", recipient)
+	msg.SetHeader("From", m.sender)
 	msg.SetHeader("Subject", plainBody.String())
 	msg.SetBody("text/plain", plainBody.String())
 	msg.AddAlternative("text/html", htmlBody.String())
