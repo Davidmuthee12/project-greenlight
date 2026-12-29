@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"database/sql"
+	"expvar"
 	"flag"
 	"os"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -101,6 +103,25 @@ func main() {
 	defer db.Close()
 
 	logger.PrintInfo("database connection pool established",nil)
+
+	expvar.NewString("version").Set(version)
+
+	// publish the number of goroutines.
+	expvar.Publish("goroutine", expvar.Func(func() interface {} {
+		return runtime.NumGoroutine()
+	}))
+
+	// publish the database connection pool statistics
+	expvar.Publish("database", expvar.Func(func() interface {} {
+		return db.Stats()
+	}))
+
+	// publish the current unix timestamp.
+	expvar.Publish("timestamp", expvar.Func(func() interface {} {
+		return time.Now().Unix()
+	}))
+
+
 
 	app := &application{
 		config: cfg,
