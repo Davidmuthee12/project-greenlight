@@ -1,6 +1,10 @@
 # Include variables from the .env file
 include .env
 
+# ===========================================
+# HELPERS
+#============================================
+
 ## help: print this help message
 .PHONY: help
 help:
@@ -11,6 +15,10 @@ help:
 .PHONY: confirm
  confirm:
 	@echo -n "Are you sure [y/N]" && read and && [ $${ans:-N} = y ]
+
+# ============================================
+# DEVELOPMENT
+# ============================================
 
 ## run/api: run the cmd/api application
 .PHONY: run/api
@@ -33,3 +41,21 @@ db/migrations/new:
  db/migrations/up: confirm
 	@echo "Running up migrations..."
 	migrate -path ./migrations -database ${GREENLIGHT_DB_DSN} up
+
+# ==================================================
+# QUALITY CONTROL
+# ==================================================
+
+## audit: tidy dependencies and format, vet and test all code
+.PHONY: audit
+audit:
+	@echo "Tidying and verifying module dependencies...."
+	go mod tidy
+	go mod verify
+	@echo "Formatting code..."
+	go fmt ./...
+	@echo "Vetting code..."
+	go vet ./...
+	staticcheck ./...
+	@echo "Runnign tests..."
+	go test -race -vet=off ./...
