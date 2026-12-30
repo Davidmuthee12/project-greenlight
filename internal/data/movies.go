@@ -15,15 +15,14 @@ type MovieModel struct {
 	DB *sql.DB
 }
 
-
 type Movie struct {
-	ID        int64		`json:"id"`
-	CreatedAt time.Time	`json:"-"` // the CreatedAt field isnt relevant to end users thus use '-' to hide it from output
-	Title 	  string	`json:"title"`
-	Year      int32		`json:"year,omitempty"` // hide this fields if they are empty
-	Runtime Runtime		`json:"runtime,omitempty,string"` // hide this fields if they are empty. Add the ',string' to force the data to be presentes as a string in JSON output. only works on struct fields with int*, uint*,float* bool types
-	Genres    []string	`json:"genres,omitempty"` // hide this fields if they are empty
-	Version   int32		`json:"version"`
+	ID        int64     `json:"id"`
+	CreatedAt time.Time `json:"-"` // the CreatedAt field isnt relevant to end users thus use '-' to hide it from output
+	Title     string    `json:"title"`
+	Year      int32     `json:"year,omitempty"`           // hide this fields if they are empty
+	Runtime   Runtime   `json:"runtime,omitempty,string"` // hide this fields if they are empty. Add the ',string' to force the data to be presentes as a string in JSON output. only works on struct fields with int*, uint*,float* bool types
+	Genres    []string  `json:"genres,omitempty"`         // hide this fields if they are empty
+	Version   int32     `json:"version"`
 }
 
 func ValidateMovie(v *validator.Validator, movie *Movie) {
@@ -43,7 +42,6 @@ func ValidateMovie(v *validator.Validator, movie *Movie) {
 	v.Check(validator.Unique(movie.Genres), "genres", "must not contain duplicate values")
 }
 
-
 func (m MovieModel) Insert(movie *Movie) error {
 	query := `
 		INSERT INTO movies (title, year, runtime, genres)
@@ -51,12 +49,12 @@ func (m MovieModel) Insert(movie *Movie) error {
 		RETURNING id, created_at, version
 	`
 
-	args := []interface{}{movie.Title,movie.Year,movie.Runtime,pq.Array(movie.Genres)}
+	args := []interface{}{movie.Title, movie.Year, movie.Runtime, pq.Array(movie.Genres)}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	return m.DB.QueryRowContext(ctx, query, args...).Scan(&movie.ID, &movie.CreatedAt,&movie.Version)
+	return m.DB.QueryRowContext(ctx, query, args...).Scan(&movie.ID, &movie.CreatedAt, &movie.Version)
 }
 
 func (m MovieModel) Get(id int64) (*Movie, error) {
@@ -116,7 +114,7 @@ func (m MovieModel) Update(movie *Movie) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	err:= m.DB.QueryRowContext(ctx, query, args...).Scan(&movie.Version)
+	err := m.DB.QueryRowContext(ctx, query, args...).Scan(&movie.Version)
 	if err != nil {
 		switch {
 		case errors.Is(err, sql.ErrNoRows):
@@ -152,7 +150,7 @@ func (m MovieModel) Delete(id int64) error {
 	}
 
 	if rowsAffected == 0 {
-		return  ErrRecordNotFound
+		return ErrRecordNotFound
 	}
 
 	return nil
@@ -169,10 +167,10 @@ func (m MovieModel) GetAll(title string, genres []string, filters Filters) ([]*M
 		LIMIT $3 OFFSET $4
 	`, filters.sortColumn(), filters.sortDirection())
 
-	ctx, cancel := context.WithTimeout(context.Background(),3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	args := []interface{}{title,pq.Array(genres), filters.limit(), filters.offset()}
+	args := []interface{}{title, pq.Array(genres), filters.limit(), filters.offset()}
 
 	// use QueryContext() o execute the query. This returns a sql.Rows resulttest
 	// containing the result.
@@ -217,7 +215,7 @@ func (m MovieModel) GetAll(title string, genres []string, filters Filters) ([]*M
 		return nil, Metadata{}, err
 	}
 
-	Metadata := calculateMetadata(totalRecords,filters.Page, filters.PageSize)
+	Metadata := calculateMetadata(totalRecords, filters.Page, filters.PageSize)
 
 	// if everything went OK, then return the slice of the movies.
 	return movies, Metadata, nil

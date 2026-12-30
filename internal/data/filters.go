@@ -8,18 +8,18 @@ import (
 )
 
 type Filters struct {
-	Page     		int
-	PageSize 		int
-	Sort     		string
-	SortSafelist 	[]string
+	Page         int
+	PageSize     int
+	Sort         string
+	SortSafelist []string
 }
 
 type Metadata struct {
-	CurrecntPage 	int `json:"current_page,omitempty"`
-	PageSize 		int `json:"page_size,omitempty"`
-	FirstPage 		int `json:"first_page,omitempty"`
-	LastPage 		int `json:"last_page,omitempty"`
-	TotalRecords 	int `json:"total_records,omitempty"`
+	CurrecntPage int `json:"current_page,omitempty"`
+	PageSize     int `json:"page_size,omitempty"`
+	FirstPage    int `json:"first_page,omitempty"`
+	LastPage     int `json:"last_page,omitempty"`
+	TotalRecords int `json:"total_records,omitempty"`
 }
 
 func calculateMetadata(totalRecords, page, pageSize int) Metadata {
@@ -29,13 +29,12 @@ func calculateMetadata(totalRecords, page, pageSize int) Metadata {
 
 	return Metadata{
 		CurrecntPage: page,
-		PageSize: pageSize,
-		FirstPage: 1,
-		LastPage: int(math.Ceil(float64(totalRecords) / float64(pageSize))),
+		PageSize:     pageSize,
+		FirstPage:    1,
+		LastPage:     int(math.Ceil(float64(totalRecords) / float64(pageSize))),
 		TotalRecords: totalRecords,
 	}
 }
-
 
 // check that the client-provided sort fields matches on of the entries in ourr safelist
 // and if it does, extract the column name from the sort field by stripping the leading
@@ -57,7 +56,7 @@ func (f Filters) offset() int {
 	return (f.Page - 1) * f.PageSize
 }
 
-// return the sort direction ("ASC" or "DESC") depending on the prefix character of the 
+// return the sort direction ("ASC" or "DESC") depending on the prefix character of the
 // Sort field
 func (f Filters) sortDirection() string {
 	if strings.HasPrefix(f.Sort, "-") {

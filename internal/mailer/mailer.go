@@ -12,15 +12,15 @@ import (
 //go:embed "templates"
 var templateFS embed.FS
 
-// Define a mailer struct which contains a mail.Dialer instance (used to connect to a 
+// Define a mailer struct which contains a mail.Dialer instance (used to connect to a
 // SMTP server) and the sender information for ypur emails (the name and address you
 // want the email to be from, such as "kingori smith <kingori@example.com>").
 type Mailer struct {
 	dialer *mail.Dialer
 	sender string
-	}
+}
 
-func New(host string, port int, username,password, sender string) Mailer {
+func New(host string, port int, username, password, sender string) Mailer {
 	// initialize a new mail.Dialer instance with the given SMTP server settings. We
 	// also configure this to use a 5-second timeout whenever we send an email.
 	dialer := mail.NewDialer(host, port, username, password)
@@ -34,8 +34,8 @@ func New(host string, port int, username,password, sender string) Mailer {
 
 }
 
-// define a send() method on the mailer type. This takes the recipient email address 
-// as the first parameter, the name of the file containing the templates, and any 
+// define a send() method on the mailer type. This takes the recipient email address
+// as the first parameter, the name of the file containing the templates, and any
 // dynamic data for the templates as an interface{} parameter.
 func (m Mailer) Send(recipient, templateFile string, data interface{}) error {
 	// use the ParseFS() method to parse the required template file from the embedded
@@ -45,10 +45,10 @@ func (m Mailer) Send(recipient, templateFile string, data interface{}) error {
 		return err
 	}
 
-	// Execute the names template "subject", passing in the dynamic data and storing the 
+	// Execute the names template "subject", passing in the dynamic data and storing the
 	// result in a bytes.Buffer variable.
 	subject := new(bytes.Buffer)
-	err= tmpl.ExecuteTemplate(subject, "subject", data)
+	err = tmpl.ExecuteTemplate(subject, "subject", data)
 	if err != nil {
 		return err
 	}
@@ -80,7 +80,7 @@ func (m Mailer) Send(recipient, templateFile string, data interface{}) error {
 	msg.SetBody("text/plain", plainBody.String())
 	msg.AddAlternative("text/html", htmlBody.String())
 
-	// call the DialAndSend() method on the dialer, passing in the message to send. This 
+	// call the DialAndSend() method on the dialer, passing in the message to send. This
 	// opens a connection to the SMTP server, sends the message, then closes the
 	// connection, If there is a timeout, it will return a "dial tcp: i/o timeout"
 	// error

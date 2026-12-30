@@ -46,7 +46,6 @@ func In(value string, list ...string) bool {
 	return false
 }
 
-
 // Matches returns tru if a string value matches a specific regexp patern.
 func Matches(value string, rx *regexp.Regexp) bool {
 	return rx.MatchString(value)

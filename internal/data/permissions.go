@@ -25,7 +25,7 @@ func (p Permissions) Include(code string) bool {
 	return false
 }
 
-// the GetAllforUser() method returns all permission codes for a specific user in a 
+// the GetAllforUser() method returns all permission codes for a specific user in a
 // Permissions slice.
 func (m PermissionModel) GetAllforUser(userID int64) (Permissions, error) {
 	query := `

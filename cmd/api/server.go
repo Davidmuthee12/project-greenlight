@@ -37,12 +37,12 @@ func (app *application) serve() error {
 		// signal.Notify() and will retain their default behaviour.
 		signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
-		// read the signal fro the quit channel. This code will block until a signal is 
+		// read the signal fro the quit channel. This code will block until a signal is
 		// received.
 		s := <-quit
 
 		// Log a message to say that the signal has been caught. NOtice that we also
-		// call the String() method on the signal to get the signal name and include it 
+		// call the String() method on the signal to get the signal name and include it
 		// in the log entry properties.
 		app.logger.PrintInfo("caught signal", map[string]string{
 			"signal": s.String(),
@@ -54,7 +54,7 @@ func (app *application) serve() error {
 		// call shutdown() on our server, passing in the context we jusr made.
 		// Shutdown() will return nil if the graceful shutdown was succesful, or an
 		// error (which may happen because of a problem closing the listeners, or
-		// because the shutdown didnt complete before the 5-second context deadline is 
+		// because the shutdown didnt complete before the 5-second context deadline is
 		// hit). we relay this return value to the shutdownError channel.
 		err := srv.Shutdown(ctx)
 		if err != nil {
@@ -68,12 +68,12 @@ func (app *application) serve() error {
 		})
 
 		// call wait() to block untill our Waitgroup counter is zero --- essentially
-		// blocking until the backgorund goroutine have finished. Then we return nil on 
+		// blocking until the backgorund goroutine have finished. Then we return nil on
 		// the shutdownError channel, to inidcate that the shutdown completes without
 		// any issues.
 		app.wg.Wait()
 		shutdownError <- nil
-		
+
 	}()
 
 	app.logger.PrintInfo("starting server", map[string]string{
@@ -86,12 +86,12 @@ func (app *application) serve() error {
 	// good thing and an indication that the graceful shutdown has started. So we check
 	// specifically for this, only returning the error if it is NOT http.ErrServerClosed.
 	err := srv.ListenAndServe()
-	if !errors.Is(err,http.ErrServerClosed) {
+	if !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 
-	// otherwise, we wait to receive the return value from shutdown() on the 
-	// return a http.ErrServerClosed error. So if we see this error, it is actually a 
+	// otherwise, we wait to receive the return value from shutdown() on the
+	// return a http.ErrServerClosed error. So if we see this error, it is actually a
 	// good thing and an indication that the graceful shutdown has started. So we check
 	// specifically for this, only retirning the error i it is NOT htp.ErrServerClosed.
 	err = <-shutdownError
@@ -99,7 +99,7 @@ func (app *application) serve() error {
 		return err
 	}
 
-	// At this point we know that the graceful shutdown completed succesful and we 
+	// At this point we know that the graceful shutdown completed succesful and we
 	// log a "stopped server" message.
 	app.logger.PrintInfo("stopped server", map[string]string{
 		"addr": srv.Addr,

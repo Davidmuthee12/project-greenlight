@@ -12,9 +12,9 @@ import (
 func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Request) {
 	// create an anonymous struct to hold the expected data from the request body.
 	var input struct {
-		Name		string	`json:"name"`
-		Email		string	`json:"email"`
-		Password	string	`json:"password"`
+		Name     string `json:"name"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	// Parse the request body into the anonymous struct.
@@ -25,8 +25,8 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 	}
 
 	user := &data.User{
-		Name:	input.Name,
-		Email:	input.Email,
+		Name:      input.Name,
+		Email:     input.Email,
 		Activated: false,
 	}
 
@@ -73,7 +73,7 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 
 		data := map[string]interface{}{
 			"activationToken": token.Plaintext,
-			"userID": user.ID,
+			"userID":          user.ID,
 		}
 
 		err = app.mailer.Send(user.Email, "user_welcome.tmpl", data)
@@ -81,9 +81,8 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 			app.logger.PrintError(err, nil)
 		}
 	})
-	
 
-	err = app.writeJSON(w,http.StatusAccepted, envelope{"user": user}, nil)
+	err = app.writeJSON(w, http.StatusAccepted, envelope{"user": user}, nil)
 	if err != nil {
 		app.serverErrorResponse(w, r, err)
 	}
@@ -109,7 +108,7 @@ func (app *application) activateUserHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// Retrive the details of the user associated with the token using the 
+	// Retrive the details of the user associated with the token using the
 	// GetForToken() method (which we will create in a minute). if no matching record
 	// is found, then we let the client know that the token they provided is not valid.
 	user, err := app.models.Users.GetForToken(data.ScopeActivation, input.TokenPlainText)
@@ -140,7 +139,7 @@ func (app *application) activateUserHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// If everything went successfully, then we delete all activation tokens for the 
+	// If everything went successfully, then we delete all activation tokens for the
 	// user.
 	err = app.models.Tokens.DeleteAllForUser(data.ScopeActivation, user.ID)
 	if err != nil {

@@ -13,10 +13,10 @@ import (
 type Level int8
 
 const (
-	LevelInfo Level = iota // Has the value 0
-	LevelError	// Has the value 1.
-	LevelFatal // Has the value 2.
-	Leveloff	// Has the value 3
+	LevelInfo  Level = iota // Has the value 0
+	LevelError              // Has the value 1.
+	LevelFatal              // Has the value 2.
+	Leveloff                // Has the value 3
 )
 
 // Return a human-friendly string for the severity level
@@ -34,17 +34,17 @@ func (l Level) String() string {
 }
 
 type Logger struct {
-	out			io.Writer
-	minLevel	Level
-	mu			sync.Mutex
+	out      io.Writer
+	minLevel Level
+	mu       sync.Mutex
 }
 
 // Return a new Logger instance which writes log entries at or above a minimum severity
 // level to a specific output destination.
 func New(out io.Writer, minLevel Level) *Logger {
 	return &Logger{
-		out:	out,
-		minLevel:	minLevel,
+		out:      out,
+		minLevel: minLevel,
 	}
 }
 
@@ -69,15 +69,15 @@ func (l *Logger) print(level Level, message string, properties map[string]string
 	}
 
 	aux := struct {
-		Level		string				`json:"level"`
-		Time		string				`json:"time"`
-		Message		string				`json:"message"`
-		Properties	map[string]string	`json:"properties,omitempty"`
-		Trace		string				`json:"trace,omitempty"`
+		Level      string            `json:"level"`
+		Time       string            `json:"time"`
+		Message    string            `json:"message"`
+		Properties map[string]string `json:"properties,omitempty"`
+		Trace      string            `json:"trace,omitempty"`
 	}{
-		Level:	level.String(),
-		Time:	time.Now().UTC().Format(time.RFC3339),
-		Message: message,
+		Level:      level.String(),
+		Time:       time.Now().UTC().Format(time.RFC3339),
+		Message:    message,
 		Properties: properties,
 	}
 
@@ -90,7 +90,7 @@ func (l *Logger) print(level Level, message string, properties map[string]string
 	var line []byte
 
 	// Marshal the anonymous struct to JSON and store it in the line variable.if there
-	// was a problem creating the JSON, set the contents of the log entry to be that 
+	// was a problem creating the JSON, set the contents of the log entry to be that
 	// plain-text error message instead.
 	line, err := json.Marshal(aux)
 	if err != nil {
@@ -108,7 +108,7 @@ func (l *Logger) print(level Level, message string, properties map[string]string
 }
 
 // we write a Write() method on our Logger type so that it satisfies the
-// io.Writer interface.This writes a log entry at the Error level with no additional 
+// io.Writer interface.This writes a log entry at the Error level with no additional
 // properties.
 func (l *Logger) Writer(message []byte) (n int, err error) {
 	return l.print(LevelError, string(message), nil)

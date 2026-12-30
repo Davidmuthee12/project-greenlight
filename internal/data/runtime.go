@@ -13,7 +13,6 @@ var ErrInvalidRuntimeFormat = errors.New("invalid runtime format")
 // Movie struct field)
 type Runtime int32
 
-
 // Implement a MarshalJOSN() method on the Runtime type so that it satisfies the
 // json.Marshaler interface. This should return the JSON-encoded value for the movie
 // runtime (in our case, it will return a string in the format "<runtime> mins")

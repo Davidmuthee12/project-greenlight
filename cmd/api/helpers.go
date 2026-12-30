@@ -19,7 +19,7 @@ type envelope map[string]interface{}
 func (app *application) readIDParam(r *http.Request) (int64, error) {
 	params := httprouter.ParamsFromContext(r.Context())
 
-	id, err := strconv.ParseInt(params.ByName("id"),10, 64)
+	id, err := strconv.ParseInt(params.ByName("id"), 10, 64)
 	if err != nil || id < 1 {
 		return 0, errors.New("invalid id parameter")
 	}
@@ -55,7 +55,7 @@ func (app *application) readJSON(w http.ResponseWriter, r *http.Request, dst int
 
 	// initialize the json.Decoder, and call the DisallowUnkownFields() method on it
 	// before decoding. This means that if the JSON from the client now includes any
-	// field which cannot be mapped to the target destination, the decoder will return 
+	// field which cannot be mapped to the target destination, the decoder will return
 	// an error instead of just ignoring the field
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
@@ -69,9 +69,9 @@ func (app *application) readJSON(w http.ResponseWriter, r *http.Request, dst int
 		var invalidUnmarshalError *json.InvalidUnmarshalError
 
 		switch {
-		case errors.As(err, &syntaxError)	:
+		case errors.As(err, &syntaxError):
 			return fmt.Errorf("body contains badly-formed JSON (at character %d)", syntaxError.Offset)
-		case errors.Is(err,io.ErrUnexpectedEOF):
+		case errors.Is(err, io.ErrUnexpectedEOF):
 			return errors.New("body contains badly-formed JSON")
 
 		case errors.As(err, &unmarshalTypeError):
@@ -90,7 +90,7 @@ func (app *application) readJSON(w http.ResponseWriter, r *http.Request, dst int
 		case err.Error() == "http: request body too large":
 			return fmt.Errorf("body must not be larger than %d bytes", maxBytes)
 
-		case errors.As(err,&invalidUnmarshalError):
+		case errors.As(err, &invalidUnmarshalError):
 			panic(err)
 
 		default:
@@ -139,9 +139,9 @@ func (app *application) readCSV(qs url.Values, key string, defaultValue []string
 
 }
 
-// The readInt() helper reads a string vaue from the query string and converts it to an 
+// The readInt() helper reads a string vaue from the query string and converts it to an
 // integer before returning. If no matching key could be found it returns the provided
-// default value. If the value couldnt be converted to an integer, then we record an 
+// default value. If the value couldnt be converted to an integer, then we record an
 // error message in the provided validator instance.
 func (app *application) readInt(qs url.Values, key string, defaultValue int, v *validator.Validator) int {
 	// extract the value from query string
@@ -152,7 +152,7 @@ func (app *application) readInt(qs url.Values, key string, defaultValue int, v *
 		return defaultValue
 	}
 
-	// try to convert the value to an int.if this fails, add an error message to the 
+	// try to convert the value to an int.if this fails, add an error message to the
 	// validator instance and return the default value
 	i, err := strconv.Atoi(s)
 	if err != nil {
@@ -168,10 +168,10 @@ func (app *application) background(fn func()) {
 	app.wg.Add(1)
 
 	// launch a background goroutine.
-	go func ()  {
+	go func() {
 		// Use defer to decrement the Waitgroup counter before the goroutine returns.
 		defer app.wg.Done()
-		
+
 		// recover any panic
 		defer func() {
 			if err := recover(); err != nil {

@@ -19,7 +19,7 @@ const userContextKey = contextKey("user")
 // User struct added to the context.note that we use our userContextKey constant as the
 // key.
 func (app *application) contextSetUser(r *http.Request, user *data.User) *http.Request {
-	ctx := context.WithValue(r.Context(), userContextKey,user)
+	ctx := context.WithValue(r.Context(), userContextKey, user)
 	return r.WithContext(ctx)
 }
 
@@ -35,4 +35,3 @@ func (app *application) contextGetUser(r *http.Request) *data.User {
 
 	return user
 }
-
